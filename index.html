@@ -51,7 +51,13 @@
   <ul id="file-list"></ul>
 
   <script>
+    const GITHUB_USER = "clockiscool1234";
+    const GITHUB_REPO = "SAppBackup";
+    const GITHUB_BRANCH = "main";
+
     const SAPP_DIR = "sappFiles";
+    const LFS_BASE_URL = `https://media.githubusercontent.com/media/${GITHUB_USER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${SAPP_DIR}`;
+
     const searchInput = document.getElementById("search");
     const fileListEl = document.getElementById("file-list");
     const statusEl = document.getElementById("status");
@@ -72,7 +78,7 @@
       for (const file of files) {
         const li = document.createElement("li");
         const a = document.createElement("a");
-        a.href = `${SAPP_DIR}/${encodeURIComponent(file)}`;
+        a.href = `${LFS_BASE_URL}/${encodeURIComponent(file)}`;
         a.download = file;
         a.textContent = file;
         li.appendChild(a);
