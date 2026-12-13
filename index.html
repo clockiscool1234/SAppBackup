@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sapp Backups</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 640px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: #222;
+    }
+    input[type="search"] {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      margin-bottom: 1rem;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    li {
+      border-bottom: 1px solid #eee;
+    }
+    a {
+      display: block;
+      padding: 0.65rem 0.4rem;
+      color: #0b57d0;
+      text-decoration: none;
+    }
+    a:hover {
+      background: #f5f8ff;
+    }
+    .status {
+      color: #666;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Sapp Backups</h1>
+  <input type="search" id="search" placeholder="Search apps..." autocomplete="off" />
+  <p id="status" class="status">Loading...</p>
+  <ul id="file-list"></ul>
+
+  <script>
+    const SAPP_DIR = "sappFiles";
+    const searchInput = document.getElementById("search");
+    const fileListEl = document.getElementById("file-list");
+    const statusEl = document.getElementById("status");
+
+    let allFiles = [];
+
+    function render(files) {
+      fileListEl.innerHTML = "";
+
+      if (files.length === 0) {
+        statusEl.textContent = "No matching files found.";
+        return;
+      }
+
+      statusEl.textContent = `Showing ${files.length} of ${allFiles.length} files`;
+
+      const fragment = document.createDocumentFragment();
+      for (const file of files) {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = `${SAPP_DIR}/${encodeURIComponent(file)}`;
+        a.download = file;
+        a.textContent = file;
+        li.appendChild(a);
+        fragment.appendChild(li);
+      }
+      fileListEl.appendChild(fragment);
+    }
+
+    async function loadFiles() {
+      try {
+        const res = await fetch(`${SAPP_DIR}/files.txt`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const text = await res.text();
+        allFiles = text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+
+        render(allFiles);
+      } catch (err) {
+        statusEl.textContent = "Failed to load files.txt. Serve this page over HTTP (e.g. python -m http.server).";
+        console.error(err);
+      }
+    }
+
+    searchInput.addEventListener("input", () => {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = allFiles.filter((file) => file.toLowerCase().includes(query));
+      render(filtered);
+    });
+
+    loadFiles();
+  </script>
+</body>
+</html>
